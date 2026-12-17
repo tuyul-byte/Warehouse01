@@ -51,6 +51,7 @@
       color: var(--text-main);
       display: flex;
       flex-direction: column;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     /* Top Header */
@@ -178,6 +179,14 @@
       background-color: #064e3b;
       border-color: #10b981;
       color: #6ee7b7;
+    }
+    .btn-gear {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 11px;
     }
     .btn-muted {
       background-color: var(--bg-input-muted);
@@ -628,6 +637,11 @@
       max-height: 86vh;
       overflow-y: auto;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      animation: dialogPopIn 0.16s ease-out;
+    }
+    @keyframes dialogPopIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
     .modal-head {
       padding: 10px 14px;
@@ -657,6 +671,41 @@
       font-weight: 700;
       margin-bottom: 5px;
       font-size: 11px;
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .option-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input-muted);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+    }
+    .option-btn.span-2 {
+      grid-column: span 2;
+    }
+    .option-btn.is-active {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-focus);
+      box-shadow: inset 0 0 0 1px var(--accent-primary);
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(100, 116, 139, 0.5);
+      flex-shrink: 0;
     }
     .field-input, .field-textarea {
       width: 100%;
@@ -750,6 +799,10 @@
       <button type="button" onclick="exportActiveCSV()" class="btn btn-csv">
         <i class="fa-solid fa-file-excel"></i>
         <span>CSV</span>
+      </button>
+      <button type="button" onclick="openSettingsModal()" title="Pengaturan Tema & Warna Font"
+        aria-label="Pengaturan Tema dan Warna Font" class="btn btn-gear">
+        <i class="fa-solid fa-gear"></i>
       </button>
     </div>
   </header>
@@ -1012,9 +1065,69 @@
     <option value="terkirim"></option>
   </datalist>
 
+  <!-- Centered Dialog: Theme & Font Color Settings -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettingsModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <span><i class="fa-solid fa-gear" style="color:var(--accent-primary);margin-right:6px;"></i> Tema &amp; Warna Font</span>
+        <button type="button" onclick="closeSettingsModal()" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <span class="section-label">Tema Tampilan Warna</span>
+        <div class="option-grid" id="themeOptionsGrid">
+          <button type="button" data-theme="slate" onclick="selectThemeOption('slate')" class="option-btn">
+            <span class="swatch" style="background:#e2e8f0;"></span>
+            <span>Terang (Slate)</span>
+          </button>
+          <button type="button" data-theme="dark" onclick="selectThemeOption('dark')" class="option-btn">
+            <span class="swatch" style="background:#0f172a;"></span>
+            <span>Gelap (Dark)</span>
+          </button>
+          <button type="button" data-theme="ocean" onclick="selectThemeOption('ocean')" class="option-btn">
+            <span class="swatch" style="background:#0284c7;"></span>
+            <span>Biru Laut</span>
+          </button>
+          <button type="button" data-theme="emerald" onclick="selectThemeOption('emerald')" class="option-btn">
+            <span class="swatch" style="background:#059669;"></span>
+            <span>Hijau Daun</span>
+          </button>
+        </div>
+
+        <span class="section-label">Warna Font Teks &amp; Sel</span>
+        <div class="option-grid" id="fontColorOptionsGrid">
+          <button type="button" data-font="dark" onclick="selectFontColorOption('dark')" class="option-btn">
+            <span class="swatch" style="background:#0f172a;"></span>
+            <span>Gelap Tajam</span>
+          </button>
+          <button type="button" data-font="charcoal" onclick="selectFontColorOption('charcoal')" class="option-btn">
+            <span class="swatch" style="background:#52525b;"></span>
+            <span>Abu Tua</span>
+          </button>
+          <button type="button" data-font="navy" onclick="selectFontColorOption('navy')" class="option-btn">
+            <span class="swatch" style="background:#1e3a8a;"></span>
+            <span>Biru Tua</span>
+          </button>
+          <button type="button" data-font="forest" onclick="selectFontColorOption('forest')" class="option-btn">
+            <span class="swatch" style="background:#065f46;"></span>
+            <span>Hijau Tua</span>
+          </button>
+          <button type="button" data-font="light" onclick="selectFontColorOption('light')" class="option-btn span-2">
+            <span class="swatch" style="background:#f8fafc;"></span>
+            <span>Terang (Cocok untuk Tema Gelap)</span>
+          </button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" onclick="resetAppearanceSettings()" class="btn btn-muted">Reset</button>
+          <button type="button" onclick="closeSettingsModal()" class="btn btn-primary">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Modal -->
   <div id="firebaseModal" class="modal-backdrop" onclick="if(event.target===this)closeFirebaseModal()">
-    <div class="modal-card">
+    <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-head">
         <span><i class="fa-solid fa-fire" style="color:#f59e0b;margin-right:6px;"></i> Firebase Firestore</span>
         <button type="button" onclick="closeFirebaseModal()" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
@@ -1048,6 +1161,23 @@
     </div>
   </div>
 
+  <!-- Centered Alert Dialog: Confirm Delete / Action -->
+  <div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this)closeConfirmModal()">
+    <div class="modal-card" style="max-width:330px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <span id="confirmTitle">Konfirmasi</span>
+        <button type="button" onclick="closeConfirmModal()" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0 0 12px;line-height:1.45;"></p>
+        <div class="modal-footer" style="border-top:none;padding-top:0;justify-content:flex-end;">
+          <button type="button" onclick="closeConfirmModal()" class="btn btn-muted">Batal</button>
+          <button type="button" id="confirmActionBtn" class="btn btn-primary" style="background-color:#dc2626;">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Snackbar -->
   <div id="androidSnackbar" class="android-snackbar">
     <span id="snackbarText">Tersimpan</span>
@@ -1070,7 +1200,52 @@
     const FB_CFG_KEY = "dash_fb_config_v1";
     const FB_IN_COLL = "dash_fb_in_coll_v1";
     const FB_FG_COLL = "dash_fb_fg_coll_v1";
+    const APPEARANCE_KEY = "dash_appearance_v1";
 
+    const THEMES = {
+      slate: {
+        bgApp: "#f1f5f9", bgSurface: "#ffffff", bgToolbar: "#ffffff", bgInputMuted: "#f1f5f9",
+        bgColHeader: "#f8fafc", bgStickyNo: "#f8fafc", bgStickyHeadNo: "#e2e8f0",
+        bgRowHover: "#f8fafc", bgSubrow: "#f8fafc", bgFooter: "#f8fafc", bgFocus: "#eff6ff",
+        borderColor: "#cbd5e1", accentPrimary: "#2563eb", headerBg: "#0f172a", headerText: "#ffffff",
+        groupPiBg: "#1e293b", groupInBg: "#b45309", groupMetaBg: "#334155",
+        arrivalEmptyBg: "#fffbeb", arrivalFilledBg: "#ecfdf5"
+      },
+      dark: {
+        bgApp: "#090d16", bgSurface: "#111827", bgToolbar: "#111827", bgInputMuted: "#1f2937",
+        bgColHeader: "#1e293b", bgStickyNo: "#111827", bgStickyHeadNo: "#1e293b",
+        bgRowHover: "#1e293b", bgSubrow: "#172033", bgFooter: "#111827", bgFocus: "#172554",
+        borderColor: "#334155", accentPrimary: "#3b82f6", headerBg: "#030712", headerText: "#f8fafc",
+        groupPiBg: "#0f172a", groupInBg: "#92400e", groupMetaBg: "#1e293b",
+        arrivalEmptyBg: "#2a210a", arrivalFilledBg: "#0a281c"
+      },
+      ocean: {
+        bgApp: "#e0f2fe", bgSurface: "#f8fcff", bgToolbar: "#f0f9ff", bgInputMuted: "#e0f2fe",
+        bgColHeader: "#e0f2fe", bgStickyNo: "#f0f9ff", bgStickyHeadNo: "#bae6fd",
+        bgRowHover: "#e0f2fe", bgSubrow: "#e0f2fe", bgFooter: "#f0f9ff", bgFocus: "#dbeafe",
+        borderColor: "#7dd3fc", accentPrimary: "#0284c7", headerBg: "#0c4a6e", headerText: "#f0f9ff",
+        groupPiBg: "#075985", groupInBg: "#b45309", groupMetaBg: "#0369a1",
+        arrivalEmptyBg: "#fef9c3", arrivalFilledBg: "#dcfce7"
+      },
+      emerald: {
+        bgApp: "#dcfce7", bgSurface: "#fafffc", bgToolbar: "#f0fdf4", bgInputMuted: "#dcfce7",
+        bgColHeader: "#dcfce7", bgStickyNo: "#f0fdf4", bgStickyHeadNo: "#bbf7d0",
+        bgRowHover: "#dcfce7", bgSubrow: "#dcfce7", bgFooter: "#f0fdf4", bgFocus: "#d1fae5",
+        borderColor: "#86efac", accentPrimary: "#059669", headerBg: "#064e3b", headerText: "#ecfdf5",
+        groupPiBg: "#065f46", groupInBg: "#b45309", groupMetaBg: "#047857",
+        arrivalEmptyBg: "#fef9c3", arrivalFilledBg: "#d1fae5"
+      }
+    };
+
+    const FONT_COLORS = {
+      dark: { main: "#0f172a", muted: "#475569", header: "#1e293b", accent: "#1d4ed8" },
+      charcoal: { main: "#3f3f46", muted: "#71717a", header: "#27272a", accent: "#2563eb" },
+      navy: { main: "#172554", muted: "#1e40af", header: "#1e3a8a", accent: "#0369a1" },
+      forest: { main: "#064e3b", muted: "#047857", header: "#065f46", accent: "#047857" },
+      light: { main: "#f1f5f9", muted: "#94a3b8", header: "#e2e8f0", accent: "#60a5fa" }
+    };
+
+    let appearance = { theme: "slate", font: "dark" };
     let activeTab = "dashboard";
     let fgSummaryMode = "brand"; // "brand" | "pi"
     let incomingItems = [];
@@ -1092,6 +1267,113 @@
     window.hideSnackbar = () => {
       clearTimeout(snackbarTimer);
       document.getElementById("androidSnackbar").classList.remove("is-visible");
+    };
+
+    function openAndroidConfirm(title, message, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      const btn = document.getElementById("confirmActionBtn");
+      btn.onclick = async () => {
+        closeConfirmModal();
+        await onConfirm();
+      };
+      document.getElementById("confirmModal").classList.add("is-open");
+    }
+    window.closeConfirmModal = () => {
+      document.getElementById("confirmModal").classList.remove("is-open");
+    };
+
+    function loadAppearance() {
+      try {
+        const raw = localStorage.getItem(APPEARANCE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appearance = {
+            theme: THEMES[parsed.theme] ? parsed.theme : "slate",
+            font: FONT_COLORS[parsed.font] ? parsed.font : "dark"
+          };
+        }
+      } catch {
+        appearance = { theme: "slate", font: "dark" };
+      }
+      applyAppearance();
+    }
+
+    function saveAppearance() {
+      try {
+        localStorage.setItem(APPEARANCE_KEY, JSON.stringify(appearance));
+      } catch (e) {
+        console.error("Gagal menyimpan tema:", e);
+      }
+    }
+
+    function applyAppearance() {
+      const t = THEMES[appearance.theme] || THEMES.slate;
+      const f = FONT_COLORS[appearance.font] || FONT_COLORS.dark;
+      const root = document.documentElement;
+
+      root.style.setProperty("--bg-app", t.bgApp);
+      root.style.setProperty("--bg-surface", t.bgSurface);
+      root.style.setProperty("--bg-toolbar", t.bgToolbar);
+      root.style.setProperty("--bg-input-muted", t.bgInputMuted);
+      root.style.setProperty("--bg-col-header", t.bgColHeader);
+      root.style.setProperty("--bg-sticky-no", t.bgStickyNo);
+      root.style.setProperty("--bg-sticky-head-no", t.bgStickyHeadNo);
+      root.style.setProperty("--bg-row-hover", t.bgRowHover);
+      root.style.setProperty("--bg-subrow", t.bgSubrow);
+      root.style.setProperty("--bg-footer", t.bgFooter);
+      root.style.setProperty("--bg-focus", t.bgFocus);
+      root.style.setProperty("--border-color", t.borderColor);
+      root.style.setProperty("--accent-primary", t.accentPrimary);
+      root.style.setProperty("--header-bg", t.headerBg);
+      root.style.setProperty("--header-text", t.headerText);
+      root.style.setProperty("--group-pi-bg", t.groupPiBg);
+      root.style.setProperty("--group-in-bg", t.groupInBg);
+      root.style.setProperty("--group-meta-bg", t.groupMetaBg);
+      root.style.setProperty("--arrival-empty-bg", t.arrivalEmptyBg);
+      root.style.setProperty("--arrival-filled-bg", t.arrivalFilledBg);
+
+      root.style.setProperty("--text-main", f.main);
+      root.style.setProperty("--text-muted", f.muted);
+      root.style.setProperty("--text-col-header", f.header);
+      root.style.setProperty("--text-accent", f.accent);
+
+      updateSettingsSelectionUI();
+    }
+
+    function updateSettingsSelectionUI() {
+      document.querySelectorAll("[data-theme]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-theme") === appearance.theme);
+      });
+      document.querySelectorAll("[data-font]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-font") === appearance.font);
+      });
+    }
+
+    window.openSettingsModal = () => {
+      updateSettingsSelectionUI();
+      document.getElementById("settingsModal").classList.add("is-open");
+    };
+    window.closeSettingsModal = () => {
+      document.getElementById("settingsModal").classList.remove("is-open");
+    };
+    window.selectThemeOption = (themeKey) => {
+      if (!THEMES[themeKey]) return;
+      appearance.theme = themeKey;
+      applyAppearance();
+      saveAppearance();
+    };
+    window.selectFontColorOption = (fontKey) => {
+      if (!FONT_COLORS[fontKey]) return;
+      appearance.font = fontKey;
+      applyAppearance();
+      saveAppearance();
+    };
+    window.resetAppearanceSettings = () => {
+      appearance = { theme: "slate", font: "dark" };
+      localStorage.removeItem(APPEARANCE_KEY);
+      applyAppearance();
+      showSnackbar("Tema & warna font dikembalikan ke bawaan");
     };
 
     window.switchTab = function (tabName) {
@@ -1487,12 +1769,18 @@
       showSnackbar("Baris susulan dibuat (Tgl Msk kosong untuk diisi manual)");
     };
 
-    window.deleteInRow = async (id) => {
-      incomingItems = incomingItems.filter((x) => x.id !== id);
-      renderIncoming();
-      updateDashboard();
-      await removeDoc("in", id);
-      showSnackbar("Baris Barang Masuk dihapus");
+    window.deleteInRow = (id) => {
+      openAndroidConfirm(
+        "Hapus Barang Masuk",
+        "Hapus baris data Barang Masuk ini secara permanen?",
+        async () => {
+          incomingItems = incomingItems.filter((x) => x.id !== id);
+          renderIncoming();
+          updateDashboard();
+          await removeDoc("in", id);
+          showSnackbar("Baris Barang Masuk dihapus");
+        }
+      );
     };
 
     window.renderFinishGoods = function () {
@@ -1582,12 +1870,18 @@
       showSnackbar("Baris Finish Goods diduplikat");
     };
 
-    window.deleteFgRow = async (id) => {
-      finishGoodsItems = finishGoodsItems.filter((x) => x.id !== id);
-      renderFinishGoods();
-      updateDashboard();
-      await removeDoc("fg", id);
-      showSnackbar("Baris Finish Goods dihapus");
+    window.deleteFgRow = (id) => {
+      openAndroidConfirm(
+        "Hapus Finish Goods",
+        "Hapus baris data Finish Goods ini secara permanen?",
+        async () => {
+          finishGoodsItems = finishGoodsItems.filter((x) => x.id !== id);
+          renderFinishGoods();
+          updateDashboard();
+          await removeDoc("fg", id);
+          showSnackbar("Baris Finish Goods dihapus");
+        }
+      );
     };
 
     window.exportActiveCSV = function () {
@@ -1708,6 +2002,7 @@
     };
 
     (async function init() {
+      loadAppearance();
       loadStores();
       updateDashboard();
       renderIncoming();

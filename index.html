@@ -160,8 +160,8 @@
     .btn-primary {
       background-color: var(--accent-primary);
       color: #ffffff;
-      padding: 7px 12px;
-      font-size: 10.5px;
+      padding: 6px 10px;
+      font-size: 10px;
     }
     .btn-csv {
       background-color: #059669;
@@ -196,48 +196,24 @@
       background-color: #34d399;
     }
 
-    /* Dashboard View */
+    /* Views */
+    .module-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .module-view.is-active {
+      display: flex;
+    }
     .dashboard-view {
       padding: 10px;
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 10px;
       flex: 1;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (min-width: 640px) {
-      .kpi-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-    .kpi-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 10px 12px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-    .kpi-label {
-      font-size: 9.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-    .kpi-value {
-      margin: 4px 0 2px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-main);
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-meta {
-      font-size: 9.5px;
-      color: var(--text-muted);
+    .dashboard-view.is-active {
+      display: flex;
     }
 
     .dash-panels {
@@ -257,6 +233,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .panel-head {
       padding: 9px 12px;
@@ -264,7 +241,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       background-color: var(--bg-col-header);
     }
     .panel-title {
@@ -275,34 +253,69 @@
       align-items: center;
       gap: 6px;
     }
-    .panel-body {
-      padding: 10px 12px;
-    }
-    .summary-row {
+    .panel-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px dashed var(--border-color);
-      font-size: 11px;
+      gap: 5px;
     }
-    .summary-row:last-child {
-      border-bottom: none;
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--bg-input-muted);
     }
-    .summary-val {
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-size: 9.5px;
       font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .panel-body {
+      padding: 8px 10px;
+      overflow-x: auto;
+    }
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid var(--border-color);
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .summary-table th {
+      background-color: var(--bg-col-header);
+      color: var(--text-col-header);
+      font-weight: 700;
+      font-size: 9.5px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .summary-table td {
       font-variant-numeric: tabular-nums;
+    }
+    .summary-table td.num-col {
+      white-space: nowrap;
+    }
+    .summary-empty {
+      padding: 16px 8px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 10.5px;
     }
 
     /* Toolbar & Sheet View */
-    .module-view {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-    }
-    .module-view.is-active {
-      display: flex;
-    }
     .toolbar {
       background-color: var(--bg-toolbar);
       border-bottom: 1px solid var(--border-color);
@@ -558,8 +571,8 @@
       padding: 3px 5px;
       border: 1px solid transparent;
     }
-    .act-tipe { background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .act-split { background-color: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .act-dup { background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .act-del { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
 
     .empty-state {
@@ -758,82 +771,73 @@
   </nav>
 
   <!-- VIEW 1: DASHBOARD -->
-  <section id="viewDashboard" class="dashboard-view module-view is-active">
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Baris Barang Masuk</div>
-        <div id="kpiInRows" class="kpi-value">0</div>
-        <div id="kpiInStatus" class="kpi-meta">0 Lengkap • 0 Parsial • 0 Menunggu</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Total Hasil PCS (Masuk)</div>
-        <div id="kpiInPcs" class="kpi-value">0</div>
-        <div class="kpi-meta">Termasuk konversi Sheet → PCS</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Total Baris Finish Goods</div>
-        <div id="kpiFgRows" class="kpi-value">0</div>
-        <div id="kpiFgWaiting" class="kpi-meta">0 menunggu pengiriman</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">Total Carton / Display FG</div>
-        <div id="kpiFgCartonDisplay" class="kpi-value">0 / 0</div>
-        <div id="kpiFgPiOrder" class="kpi-meta">PI. Order: 0</div>
-      </div>
-    </div>
-
+  <section id="viewDashboard" class="dashboard-view is-active">
     <div class="dash-panels">
+      <!-- Ringkasan Barang Masuk (Per Hari Saja, Kolom Brand) -->
       <div class="panel-card">
         <div class="panel-head">
           <h2 class="panel-title">
-            <i class="fa-solid fa-truck-ramp-box" style="color:#b45309;"></i>
-            <span>Ringkasan Barang Masuk</span>
+            <i class="fa-solid fa-calendar-day" style="color:#b45309;"></i>
+            <span>Ringkasan Barang Masuk (Per Hari)</span>
           </h2>
           <button type="button" onclick="switchTab('incoming')" class="btn btn-primary">
-            Buka Modul <i class="fa-solid fa-arrow-right"></i>
+            Buka <i class="fa-solid fa-arrow-right"></i>
           </button>
         </div>
         <div class="panel-body">
-          <div class="summary-row">
-            <span>Total Qty PI</span>
-            <span id="sumInQtyPi" class="summary-val">0</span>
-          </div>
-          <div class="summary-row">
-            <span>Total Qty Masuk (Raw)</span>
-            <span id="sumInQtyRaw" class="summary-val">0</span>
-          </div>
-          <div class="summary-row">
-            <span>Total Hasil Konversi PCS</span>
-            <span id="sumInQtyPcs" class="summary-val">0</span>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Hari / Tanggal</th>
+                <th>Brand</th>
+                <th class="text-right">Qty Msk</th>
+                <th class="text-right">Total PCS</th>
+              </tr>
+            </thead>
+            <tbody id="dashIncomingDailyBody"></tbody>
+          </table>
+          <div id="dashIncomingEmpty" class="summary-empty" style="display:none;">
+            Belum ada data barang masuk per hari.
           </div>
         </div>
       </div>
 
+      <!-- Ringkasan Finish Goods (Menunggu Pengiriman / Belum Dikirim, Per Brand / Per PI) -->
       <div class="panel-card">
         <div class="panel-head">
           <h2 class="panel-title">
             <i class="fa-solid fa-boxes-stacked" style="color:#1d4ed8;"></i>
-            <span>Ringkasan Finish Goods</span>
+            <span id="dashFgTitle">Finish Goods Menunggu Pengiriman (Per Brand)</span>
           </h2>
-          <button type="button" onclick="switchTab('finishGoods')" class="btn btn-primary">
-            Buka Modul <i class="fa-solid fa-arrow-right"></i>
-          </button>
+          <div class="panel-controls">
+            <div class="seg-group" role="group" aria-label="Mode Rekap Finish Goods">
+              <button type="button" id="fgModeBrandBtn" onclick="setFgSummaryMode('brand')" class="seg-btn active">
+                Per Brand
+              </button>
+              <button type="button" id="fgModePiBtn" onclick="setFgSummaryMode('pi')" class="seg-btn">
+                Per PI
+              </button>
+            </div>
+            <button type="button" onclick="switchTab('finishGoods')" class="btn btn-primary">
+              Buka <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
         </div>
         <div class="panel-body">
-          <div class="summary-row">
-            <span>Total PI. Order</span>
-            <span id="sumFgPiOrder" class="summary-val">0</span>
-          </div>
-          <div class="summary-row">
-            <span>Total Carton &amp; Display</span>
-            <span id="sumFgCartonDisplay" class="summary-val">0 Carton / 0 Display</span>
-          </div>
-          <div class="summary-row">
-            <span>Total Booklet / Filter Cones</span>
-            <span id="sumFgBooklet" class="summary-val">0</span>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th id="dashFgKeyHeader">Brand</th>
+                <th class="text-right">PI. Order</th>
+                <th class="text-right">Carton</th>
+                <th class="text-right">Display</th>
+                <th class="text-right">Booklet/Cones</th>
+              </tr>
+            </thead>
+            <tbody id="dashFinishGoodsBody"></tbody>
+          </table>
+          <div id="dashFinishGoodsEmpty" class="summary-empty" style="display:none;">
+            Tidak ada barang finish goods yang menunggu pengiriman.
           </div>
         </div>
       </div>
@@ -1068,6 +1072,7 @@
     const FB_FG_COLL = "dash_fb_fg_coll_v1";
 
     let activeTab = "dashboard";
+    let fgSummaryMode = "brand"; // "brand" | "pi"
     let incomingItems = [];
     let finishGoodsItems = [];
     let firebaseApp = null;
@@ -1102,6 +1107,19 @@
       if (tabName === "dashboard") updateDashboard();
       if (tabName === "incoming") renderIncoming();
       if (tabName === "finishGoods") renderFinishGoods();
+    };
+
+    window.setFgSummaryMode = function (mode) {
+      fgSummaryMode = mode === "pi" ? "pi" : "brand";
+      document.getElementById("fgModeBrandBtn").classList.toggle("active", fgSummaryMode === "brand");
+      document.getElementById("fgModePiBtn").classList.toggle("active", fgSummaryMode === "pi");
+      document.getElementById("dashFgTitle").textContent =
+        fgSummaryMode === "pi"
+          ? "Finish Goods Menunggu Pengiriman (Per PI)"
+          : "Finish Goods Menunggu Pengiriman (Per Brand)";
+      document.getElementById("dashFgKeyHeader").textContent =
+        fgSummaryMode === "pi" ? "No. PI" : "Brand";
+      updateDashboard();
     };
 
     function todayISO() {
@@ -1221,45 +1239,84 @@
       return { code: "PARSIAL", label: "Proses", cls: "st-proses" };
     }
 
+    function isFgPendingDelivery(item) {
+      const st = (item.status || "").trim().toLowerCase();
+      return st !== "terkirim" && st !== "dikirim" && st !== "selesai";
+    }
+
     function updateDashboard() {
-      let lengkap = 0, parsial = 0, menunggu = 0;
-      let sumInPi = 0, sumInRaw = 0, sumInPcs = 0;
-
+      // 1. Ringkasan Barang Masuk per Hari (Kolom Brand)
+      const dailyMap = new Map();
       incomingItems.forEach((it) => {
-        const st = incomingStatus(it);
-        if (st.code === "LENGKAP") lengkap++;
-        else if (st.code === "PARSIAL") parsial++;
-        else menunggu++;
-        sumInPi += num(it.qtyPi);
-        sumInRaw += num(it.qtyMasuk);
-        sumInPcs += convertedPcs(it);
+        const dayKey = (it.tglMasuk || it.tanggal || "Tanpa Tanggal").trim() || "Tanpa Tanggal";
+        if (!dailyMap.has(dayKey)) {
+          dailyMap.set(dayKey, { day: dayKey, brands: new Set(), qtyMsk: 0, pcs: 0 });
+        }
+        const entry = dailyMap.get(dayKey);
+        const brandName = (it.brand || "").trim();
+        if (brandName) entry.brands.add(brandName);
+        entry.qtyMsk += num(it.qtyMasuk);
+        entry.pcs += convertedPcs(it);
       });
 
-      let fgWaiting = 0, sumFgPi = 0, sumFgCarton = 0, sumFgDisplay = 0, sumFgBooklet = 0;
-      finishGoodsItems.forEach((it) => {
-        if ((it.status || "").trim().toLowerCase() === "menunggu pengiriman") fgWaiting++;
-        sumFgPi += num(it.piOrder);
-        sumFgCarton += num(it.carton);
-        sumFgDisplay += num(it.display);
-        sumFgBooklet += num(it.bookletFilterCones);
-      });
+      const dailyRows = Array.from(dailyMap.values()).sort((a, b) => b.day.localeCompare(a.day));
+      const inBody = document.getElementById("dashIncomingDailyBody");
+      const inEmpty = document.getElementById("dashIncomingEmpty");
 
-      document.getElementById("kpiInRows").textContent = incomingItems.length;
-      document.getElementById("kpiInStatus").textContent = `${lengkap} Lengkap • ${parsial} Parsial • ${menunggu} Menunggu`;
-      document.getElementById("kpiInPcs").textContent = sumInPcs.toLocaleString("id-ID");
+      if (!dailyRows.length) {
+        inBody.innerHTML = "";
+        inEmpty.style.display = "block";
+      } else {
+        inEmpty.style.display = "none";
+        inBody.innerHTML = dailyRows.map((d) => {
+          const brandText = d.brands.size > 0 ? Array.from(d.brands).join(", ") : "-";
+          return `
+            <tr>
+              <td class="font-bold num-col">${esc(d.day)}</td>
+              <td class="font-semibold">${esc(brandText)}</td>
+              <td class="text-right num-col">${d.qtyMsk.toLocaleString("id-ID")}</td>
+              <td class="text-right num-col font-bold">${d.pcs.toLocaleString("id-ID")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
 
-      document.getElementById("kpiFgRows").textContent = finishGoodsItems.length;
-      document.getElementById("kpiFgWaiting").textContent = `${fgWaiting} menunggu pengiriman`;
-      document.getElementById("kpiFgCartonDisplay").textContent = `${sumFgCarton.toLocaleString("id-ID")} / ${sumFgDisplay.toLocaleString("id-ID")}`;
-      document.getElementById("kpiFgPiOrder").textContent = `PI. Order: ${sumFgPi.toLocaleString("id-ID")}`;
+      // 2. Ringkasan Finish Goods (Hanya yang belum dikirim / menunggu pengiriman)
+      const fgMap = new Map();
+      finishGoodsItems
+        .filter((it) => isFgPendingDelivery(it))
+        .forEach((it) => {
+          const rawKey = fgSummaryMode === "pi" ? (it.noPi || "") : (it.brand || "");
+          const label = rawKey.trim() || (fgSummaryMode === "pi" ? "Tanpa No. PI" : "Tanpa Brand");
+          if (!fgMap.has(label)) {
+            fgMap.set(label, { key: label, piOrder: 0, carton: 0, display: 0, booklet: 0 });
+          }
+          const entry = fgMap.get(label);
+          entry.piOrder += num(it.piOrder);
+          entry.carton += num(it.carton);
+          entry.display += num(it.display);
+          entry.booklet += num(it.bookletFilterCones);
+        });
 
-      document.getElementById("sumInQtyPi").textContent = sumInPi.toLocaleString("id-ID");
-      document.getElementById("sumInQtyRaw").textContent = sumInRaw.toLocaleString("id-ID");
-      document.getElementById("sumInQtyPcs").textContent = sumInPcs.toLocaleString("id-ID");
+      const fgRows = Array.from(fgMap.values());
+      const fgBody = document.getElementById("dashFinishGoodsBody");
+      const fgEmpty = document.getElementById("dashFinishGoodsEmpty");
 
-      document.getElementById("sumFgPiOrder").textContent = sumFgPi.toLocaleString("id-ID");
-      document.getElementById("sumFgCartonDisplay").textContent = `${sumFgCarton.toLocaleString("id-ID")} Carton / ${sumFgDisplay.toLocaleString("id-ID")} Display`;
-      document.getElementById("sumFgBooklet").textContent = sumFgBooklet.toLocaleString("id-ID");
+      if (!fgRows.length) {
+        fgBody.innerHTML = "";
+        fgEmpty.style.display = "block";
+      } else {
+        fgEmpty.style.display = "none";
+        fgBody.innerHTML = fgRows.map((g) => `
+          <tr>
+            <td class="font-bold">${esc(g.key)}</td>
+            <td class="text-right num-col">${g.piOrder.toLocaleString("id-ID")}</td>
+            <td class="text-right num-col">${g.carton.toLocaleString("id-ID")}</td>
+            <td class="text-right num-col">${g.display.toLocaleString("id-ID")}</td>
+            <td class="text-right num-col font-bold">${g.booklet.toLocaleString("id-ID")}</td>
+          </tr>
+        `).join("");
+      }
     }
 
     function groupKey(it) {
@@ -1371,6 +1428,7 @@
       if (!it) return;
       it[f] = v;
       renderIncoming();
+      updateDashboard();
       await syncDoc("in", it);
     };
 
@@ -1389,6 +1447,7 @@
         });
       }
       renderIncoming();
+      updateDashboard();
       for (const t of targets) await syncDoc("in", t);
     };
 
@@ -1396,11 +1455,12 @@
       const maxOrd = incomingItems.reduce((m, x) => Math.max(m, x.orderIndex || 0), 0);
       const row = {
         id: uid("in"), orderIndex: maxOrd + 1000, tanggal: todayISO(), noPi: "", brand: "",
-        tipe: "", spesifikasi: "", qtyPi: "", unit: "PCS", supplier: "", tglMasuk: "",
+        tipe: "", spesifikasi: "", qtyPi: "", unit: "PCS", supplier: "", tglMasuk: todayISO(),
         noPo: "", noSj: "", qtyMasuk: "", isiPerSheet: "", keterangan: ""
       };
       incomingItems.push(row);
       renderIncoming();
+      updateDashboard();
       await syncDoc("in", row);
       showSnackbar("Baris Barang Masuk ditambahkan");
     };
@@ -1419,6 +1479,7 @@
       };
       incomingItems.splice(idx + 1, 0, row);
       renderIncoming();
+      updateDashboard();
       await syncDoc("in", row);
       showSnackbar("Baris susulan dibuat");
     };
@@ -1426,6 +1487,7 @@
     window.deleteInRow = async (id) => {
       incomingItems = incomingItems.filter((x) => x.id !== id);
       renderIncoming();
+      updateDashboard();
       await removeDoc("in", id);
       showSnackbar("Baris Barang Masuk dihapus");
     };
@@ -1484,6 +1546,7 @@
       if (!it) return;
       it[f] = v;
       renderFinishGoods();
+      updateDashboard();
       await syncDoc("fg", it);
     };
 
@@ -1495,6 +1558,7 @@
       };
       finishGoodsItems.push(row);
       renderFinishGoods();
+      updateDashboard();
       await syncDoc("fg", row);
       showSnackbar("Baris Finish Goods ditambahkan");
     };
@@ -1510,6 +1574,7 @@
       };
       finishGoodsItems.splice(idx + 1, 0, row);
       renderFinishGoods();
+      updateDashboard();
       await syncDoc("fg", row);
       showSnackbar("Baris Finish Goods diduplikat");
     };
@@ -1517,6 +1582,7 @@
     window.deleteFgRow = async (id) => {
       finishGoodsItems = finishGoodsItems.filter((x) => x.id !== id);
       renderFinishGoods();
+      updateDashboard();
       await removeDoc("fg", id);
       showSnackbar("Baris Finish Goods dihapus");
     };
@@ -1590,7 +1656,7 @@
         snap.forEach((d) => arr.push(d.data()));
         incomingItems = arr;
         saveStores();
-        if (activeTab === "dashboard") updateDashboard();
+        updateDashboard();
         if (activeTab === "incoming") renderIncoming();
       });
 
@@ -1601,7 +1667,7 @@
         snap.forEach((d) => arr.push(d.data()));
         finishGoodsItems = arr;
         saveStores();
-        if (activeTab === "dashboard") updateDashboard();
+        updateDashboard();
         if (activeTab === "finishGoods") renderFinishGoods();
       });
     }

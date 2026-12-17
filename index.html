@@ -879,7 +879,7 @@
               <th class="group-header-meta" colspan="3">3. Info &amp; Aksi</th>
             </tr>
             <tr>
-              <th class="col-header" style="min-width: 88px;">Tgl PI</th>
+              <th class="col-header" style="min-width: 92px;">Tgl PI</th>
               <th class="col-header" style="min-width: 80px;">No PI</th>
               <th class="col-header" style="min-width: 80px;">Brand</th>
               <th class="col-header" style="min-width: 78px;">Tipe</th>
@@ -888,7 +888,7 @@
               <th class="col-header" style="min-width: 50px;">Unit</th>
 
               <th class="col-header col-header-in" style="min-width: 90px;">Supplier</th>
-              <th class="col-header col-header-in" style="min-width: 88px;">Tgl Msk</th>
+              <th class="col-header col-header-in" style="min-width: 92px;">Tgl Msk</th>
               <th class="col-header col-header-in" style="min-width: 66px;">No PO</th>
               <th class="col-header col-header-in" style="min-width: 66px;">No SJ</th>
               <th class="col-header col-header-in" style="min-width: 48px;">Qty Msk</th>
@@ -1139,19 +1139,18 @@
     }
 
     function sampleIncoming() {
-      const d = todayISO();
       return [
         {
-          id: uid("in"), orderIndex: 1000, tanggal: d, noPi: "PI-2026/001",
+          id: uid("in"), orderIndex: 1000, tanggal: "", noPi: "PI-2026/001",
           brand: "Brand Alpha", tipe: "Booklet", spesifikasi: "Art Carton 260gr",
-          qtyPi: "500", unit: "PCS", supplier: "PT Cetak Prima", tglMasuk: d,
+          qtyPi: "500", unit: "PCS", supplier: "PT Cetak Prima", tglMasuk: "",
           noPo: "PO-8801", noSj: "SJ-1042", qtyMasuk: "500", isiPerSheet: "",
           keterangan: "Lengkap"
         },
         {
-          id: uid("in"), orderIndex: 2000, tanggal: d, noPi: "PI-2026/001",
+          id: uid("in"), orderIndex: 2000, tanggal: "", noPi: "PI-2026/001",
           brand: "Brand Alpha", tipe: "Brosur", spesifikasi: "Plano Sheet 4 up",
-          qtyPi: "400", unit: "SHEET", supplier: "PT Cetak Prima", tglMasuk: d,
+          qtyPi: "400", unit: "SHEET", supplier: "PT Cetak Prima", tglMasuk: "",
           noPo: "PO-8802", noSj: "SJ-2099", qtyMasuk: "50", isiPerSheet: "4",
           keterangan: "50 sheet x 4 = 200 PCS"
         }
@@ -1248,7 +1247,7 @@
       // 1. Ringkasan Barang Masuk per Hari (Kolom Brand)
       const dailyMap = new Map();
       incomingItems.forEach((it) => {
-        const dayKey = (it.tglMasuk || it.tanggal || "Tanpa Tanggal").trim() || "Tanpa Tanggal";
+        const dayKey = (it.tglMasuk || "").trim() || "Belum Diisi";
         if (!dailyMap.has(dayKey)) {
           dailyMap.set(dayKey, { day: dayKey, brands: new Set(), qtyMsk: 0, pcs: 0 });
         }
@@ -1259,7 +1258,11 @@
         entry.pcs += convertedPcs(it);
       });
 
-      const dailyRows = Array.from(dailyMap.values()).sort((a, b) => b.day.localeCompare(a.day));
+      const dailyRows = Array.from(dailyMap.values()).sort((a, b) => {
+        if (a.day === "Belum Diisi") return 1;
+        if (b.day === "Belum Diisi") return -1;
+        return b.day.localeCompare(a.day);
+      });
       const inBody = document.getElementById("dashIncomingDailyBody");
       const inEmpty = document.getElementById("dashIncomingEmpty");
 
@@ -1373,7 +1376,7 @@
 
         const tdTgl = sp.start
           ? `<td ${sp.span > 1 ? `rowspan="${sp.span}"` : ""} class="${sp.span > 1 ? "merged-group-cell" : "text-center"}">
-              <input type="date" class="cell-input ${sp.span > 1 ? "merged-input" : "text-center"}" value="${esc(it.tanggal)}"
+              <input type="text" class="cell-input ${sp.span > 1 ? "merged-input" : "text-center"}" placeholder="dd/mm/yyyy" value="${esc(it.tanggal)}"
                 onchange="window.updateInGroup('${it.id}','tanggal',this.value)" />
             </td>` : "";
 
@@ -1404,7 +1407,7 @@
             <td><input type="number" inputmode="numeric" class="cell-input cell-compact text-right font-semibold" placeholder="0" value="${esc(it.qtyPi)}" onchange="window.updateInCell('${it.id}','qtyPi',this.value)" /></td>
             <td><input type="text" list="unitOptions" class="cell-input cell-compact text-center uppercase" placeholder="PCS" value="${esc(it.unit)}" onchange="window.updateInCell('${it.id}','unit',this.value)" /></td>
             ${tdSup}
-            <td class="${tglCls}"><input type="date" class="cell-input cell-arrival-input" value="${esc(it.tglMasuk)}" onchange="window.updateInCell('${it.id}','tglMasuk',this.value)" /></td>
+            <td class="${tglCls}"><input type="text" class="cell-input cell-arrival-input text-center" placeholder="Isi tgl..." value="${esc(it.tglMasuk)}" onchange="window.updateInCell('${it.id}','tglMasuk',this.value)" /></td>
             <td class="${poCls}"><input type="text" class="cell-input cell-arrival-input cell-compact" placeholder="PO..." value="${esc(it.noPo)}" onchange="window.updateInCell('${it.id}','noPo',this.value)" /></td>
             <td class="${sjCls}"><input type="text" class="cell-input cell-arrival-input cell-compact" placeholder="SJ..." value="${esc(it.noSj)}" onchange="window.updateInCell('${it.id}','noSj',this.value)" /></td>
             <td class="${qtyCls}"><input type="number" inputmode="numeric" class="cell-input cell-arrival-input cell-compact text-right font-bold" placeholder="0" value="${esc(it.qtyMasuk)}" onchange="window.updateInCell('${it.id}','qtyMasuk',this.value)" /></td>
@@ -1454,15 +1457,15 @@
     window.addIncomingRow = async () => {
       const maxOrd = incomingItems.reduce((m, x) => Math.max(m, x.orderIndex || 0), 0);
       const row = {
-        id: uid("in"), orderIndex: maxOrd + 1000, tanggal: todayISO(), noPi: "", brand: "",
-        tipe: "", spesifikasi: "", qtyPi: "", unit: "PCS", supplier: "", tglMasuk: todayISO(),
+        id: uid("in"), orderIndex: maxOrd + 1000, tanggal: "", noPi: "", brand: "",
+        tipe: "", spesifikasi: "", qtyPi: "", unit: "PCS", supplier: "", tglMasuk: "",
         noPo: "", noSj: "", qtyMasuk: "", isiPerSheet: "", keterangan: ""
       };
       incomingItems.push(row);
       renderIncoming();
       updateDashboard();
       await syncDoc("in", row);
-      showSnackbar("Baris Barang Masuk ditambahkan");
+      showSnackbar("Baris Barang Masuk ditambahkan (Tgl Msk siap diisi manual)");
     };
 
     window.splitInRow = async (id) => {
@@ -1474,14 +1477,14 @@
         id: uid("in"), orderIndex: (src.orderIndex || (idx + 1) * 1000) + 1,
         tanggal: src.tanggal, noPi: src.noPi, brand: src.brand, tipe: src.tipe,
         spesifikasi: src.spesifikasi, qtyPi: rem ? String(rem) : "", unit: src.unit,
-        supplier: src.supplier, tglMasuk: todayISO(), noPo: src.noPo, noSj: "",
+        supplier: src.supplier, tglMasuk: "", noPo: src.noPo, noSj: "",
         qtyMasuk: "", isiPerSheet: src.isiPerSheet || "", keterangan: "Pengiriman susulan"
       };
       incomingItems.splice(idx + 1, 0, row);
       renderIncoming();
       updateDashboard();
       await syncDoc("in", row);
-      showSnackbar("Baris susulan dibuat");
+      showSnackbar("Baris susulan dibuat (Tgl Msk kosong untuk diisi manual)");
     };
 
     window.deleteInRow = async (id) => {
@@ -1553,7 +1556,7 @@
     window.addFinishGoodsRow = async () => {
       const maxOrd = finishGoodsItems.reduce((m, x) => Math.max(m, x.orderIndex || 0), 0);
       const row = {
-        id: uid("fg"), orderIndex: maxOrd + 1000, date: "16-Des", noPi: "", brand: "",
+        id: uid("fg"), orderIndex: maxOrd + 1000, date: "", noPi: "", brand: "",
         piOrder: "", carton: "", display: "", bookletFilterCones: "", status: "menunggu pengiriman"
       };
       finishGoodsItems.push(row);

@@ -304,9 +304,9 @@
     .col-header {
       background-color: var(--bg-col-header);
       color: var(--text-col-header);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 5px 6px !important;
+      padding: 5px 4px !important;
       white-space: nowrap;
       text-align: left;
       position: sticky;
@@ -326,8 +326,8 @@
       text-align: center !important;
       font-weight: 700;
       color: var(--text-muted);
-      min-width: 32px;
-      max-width: 32px;
+      min-width: 28px;
+      max-width: 28px;
     }
     thead .sticky-col-no {
       z-index: 25;
@@ -351,14 +351,19 @@
     .cell-input {
       width: 100%;
       min-height: 28px;
-      padding: 3px 5px;
-      font-size: 11px;
+      padding: 3px 4px;
+      font-size: 10.5px;
       line-height: 1.25;
       border: none;
       outline: none;
       background: transparent;
       color: var(--text-main);
       border-radius: 0;
+    }
+    .cell-compact {
+      padding: 3px 3px;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
     }
     .cell-input:focus {
       background-color: var(--bg-focus) !important;
@@ -367,10 +372,23 @@
     .cell-input::placeholder {
       color: var(--text-muted);
       opacity: 0.72;
-      font-size: 10px;
+      font-size: 9.5px;
     }
     .cell-arrival-input {
       color: #0f172a !important;
+    }
+    .converted-pcs-box {
+      padding: 3px 4px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-weight: 700;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: #065f46;
+      background-color: rgba(16, 185, 129, 0.12);
+      white-space: nowrap;
     }
     .text-right { text-align: right; }
     .text-center { text-align: center; }
@@ -754,27 +772,29 @@
           <tr>
             <th class="sticky-col-no group-header-meta" rowspan="2">No</th>
             <th class="group-header-pi" colspan="7">1. Data Awal (Saat PI Turun)</th>
-            <th class="group-header-in" colspan="5">2. Data Kedatangan (Diisi Saat Barang Tiba)</th>
+            <th class="group-header-in" colspan="7">2. Data Kedatangan &amp; Konversi Sheet → PCS</th>
             <th class="group-header-meta" colspan="3">3. Info &amp; Aksi</th>
           </tr>
           <tr>
-            <th class="col-header text-center" style="min-width: 98px;">Tanggal PI</th>
-            <th class="col-header text-center" style="min-width: 95px;">No PI</th>
-            <th class="col-header text-center" style="min-width: 95px;">Brand</th>
-            <th class="col-header" style="min-width: 90px;">Tipe</th>
-            <th class="col-header" style="min-width: 145px;">Spesifikasi</th>
-            <th class="col-header" style="min-width: 62px;">Qty (PI)</th>
-            <th class="col-header" style="min-width: 58px;">Unit</th>
+            <th class="col-header text-center" style="min-width: 90px;">Tgl PI</th>
+            <th class="col-header text-center" style="min-width: 82px;">No PI</th>
+            <th class="col-header text-center" style="min-width: 82px;">Brand</th>
+            <th class="col-header" style="min-width: 78px;">Tipe</th>
+            <th class="col-header" style="min-width: 122px;">Spesifikasi</th>
+            <th class="col-header text-right" style="min-width: 50px;">Qty PI</th>
+            <th class="col-header text-center" style="min-width: 52px;">Unit</th>
 
-            <th class="col-header col-header-in text-center" style="min-width: 110px;">Supplier</th>
-            <th class="col-header col-header-in" style="min-width: 98px;">Tgl Masuk</th>
-            <th class="col-header col-header-in" style="min-width: 92px;">No PO</th>
-            <th class="col-header col-header-in" style="min-width: 92px;">No SJ</th>
-            <th class="col-header col-header-in" style="min-width: 65px;">Qty Masuk</th>
+            <th class="col-header col-header-in text-center" style="min-width: 92px;">Supplier</th>
+            <th class="col-header col-header-in" style="min-width: 90px;">Tgl Msk</th>
+            <th class="col-header col-header-in" style="min-width: 68px;">No PO</th>
+            <th class="col-header col-header-in" style="min-width: 68px;">No SJ</th>
+            <th class="col-header col-header-in text-right" style="min-width: 50px;">Qty Msk</th>
+            <th class="col-header col-header-in text-right" style="min-width: 50px;">Isi/Sht</th>
+            <th class="col-header col-header-in text-right" style="min-width: 56px;">PCS</th>
 
-            <th class="col-header" style="min-width: 130px;">Keterangan</th>
-            <th class="col-header text-center" style="min-width: 74px;">Status</th>
-            <th class="col-header text-center" style="min-width: 98px;">Aksi</th>
+            <th class="col-header" style="min-width: 108px;">Keterangan</th>
+            <th class="col-header text-center" style="min-width: 68px;">Status</th>
+            <th class="col-header text-center" style="min-width: 88px;">Aksi</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -810,6 +830,7 @@
 
   <datalist id="unitOptions">
     <option value="PCS"></option>
+    <option value="SHEET"></option>
     <option value="SET"></option>
     <option value="BOX"></option>
     <option value="PACK"></option>
@@ -966,7 +987,7 @@
       writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "warehouse_inline_sheet_v3";
+    const STORAGE_KEY = "warehouse_inline_sheet_v4";
     const FB_CONFIG_KEY = "warehouse_fb_config_v1";
     const FB_COLL_KEY = "warehouse_fb_collection_v1";
     const APPEARANCE_KEY = "warehouse_appearance_v1";
@@ -1026,7 +1047,7 @@
 
     const EDITABLE_FIELDS = [
       "tanggal", "noPi", "brand", "tipe", "spesifikasi", "qtyPi", "unit",
-      "supplier", "tglMasuk", "noPo", "noSj", "qtyMasuk", "keterangan"
+      "supplier", "tglMasuk", "noPo", "noSj", "qtyMasuk", "isiPerSheet", "keterangan"
     ];
 
     function showSnackbar(message) {
@@ -1186,21 +1207,24 @@
       return [
         {
           id: generateId(), orderIndex: 1000, tanggal: today, noPi: "PI-2026/001",
-          brand: "Brand Alpha", tipe: "Booklet", spesifikasi: "Art Carton 260gr, Laminasi Doff, 16 Hal",
+          brand: "Brand Alpha", tipe: "Booklet", spesifikasi: "Art Carton 260gr, 16 Hal",
           qtyPi: "500", unit: "PCS", supplier: "PT Cetak Prima", tglMasuk: today,
-          noPo: "PO-8801", noSj: "SJ-1042", qtyMasuk: "500", keterangan: "Datang lengkap tahap 1"
+          noPo: "PO-8801", noSj: "SJ-1042", qtyMasuk: "500", isiPerSheet: "",
+          keterangan: "Datang lengkap PCS"
         },
         {
           id: generateId(), orderIndex: 2000, tanggal: today, noPi: "PI-2026/001",
-          brand: "Brand Alpha", tipe: "Display", spesifikasi: "Acrylic 3mm + Sticker Vinyl Cutting",
-          qtyPi: "100", unit: "UNIT", supplier: "PT Cetak Prima", tglMasuk: today,
-          noPo: "PO-8802", noSj: "SJ-2099", qtyMasuk: "60", keterangan: "Parsial tahap 1, sisa menyusul"
+          brand: "Brand Alpha", tipe: "Brosur", spesifikasi: "Plano masuk Sheet (4 up/sheet)",
+          qtyPi: "400", unit: "SHEET", supplier: "PT Cetak Prima", tglMasuk: today,
+          noPo: "PO-8802", noSj: "SJ-2099", qtyMasuk: "50", isiPerSheet: "4",
+          keterangan: "50 sheet x 4 = 200 PCS"
         },
         {
           id: generateId(), orderIndex: 3000, tanggal: today, noPi: "PI-2026/002",
           brand: "Brand Beta", tipe: "Booklet", spesifikasi: "A5 Full Color Ivory 230gr",
           qtyPi: "1000", unit: "PCS", supplier: "", tglMasuk: "",
-          noPo: "", noSj: "", qtyMasuk: "", keterangan: "PI baru turun, tunggu produksi"
+          noPo: "", noSj: "", qtyMasuk: "", isiPerSheet: "",
+          keterangan: "PI baru turun, tunggu produksi"
         }
       ];
     }
@@ -1230,24 +1254,37 @@
       }
     }
 
+    function isSheetUnit(unitVal) {
+      return String(unitVal || "").trim().toUpperCase() === "SHEET";
+    }
+
+    function computeConvertedPcs(item) {
+      const qIn = parseFloat(item.qtyMasuk) || 0;
+      const perSheet = parseFloat(item.isiPerSheet) || 0;
+      if (isSheetUnit(item.unit)) {
+        return perSheet > 0 ? qIn * perSheet : qIn;
+      }
+      return perSheet > 0 ? qIn * perSheet : qIn;
+    }
+
     function computeStatus(item) {
       const qPi = parseFloat(item.qtyPi) || 0;
-      const qIn = parseFloat(item.qtyMasuk) || 0;
+      const effQty = computeConvertedPcs(item);
       const hasArrivalInfo = Boolean(
         (item.supplier && item.supplier.trim()) ||
         (item.tglMasuk && item.tglMasuk.trim()) ||
         (item.noPo && item.noPo.trim()) ||
         (item.noSj && item.noSj.trim()) ||
-        qIn > 0
+        (parseFloat(item.qtyMasuk) || 0) > 0
       );
 
-      if (!hasArrivalInfo && qIn <= 0) {
+      if (!hasArrivalInfo && effQty <= 0) {
         return { code: "MENUNGGU", label: "Menunggu", badgeClass: "st-menunggu" };
       }
-      if (qPi > 0 && qIn >= qPi) {
+      if (qPi > 0 && effQty >= qPi) {
         return { code: "LENGKAP", label: "Lengkap", badgeClass: "st-lengkap" };
       }
-      if (qIn > 0 && qIn < qPi) {
+      if (effQty > 0 && effQty < qPi) {
         return { code: "PARSIAL", label: "Parsial", badgeClass: "st-parsial" };
       }
       return { code: "PARSIAL", label: "Proses", badgeClass: "st-proses" };
@@ -1338,7 +1375,6 @@
 
       emptyState.style.display = "none";
 
-      // Compute rowspan for consecutive rows with identical (noPi + brand)
       const rowSpans = filteredData.map(() => ({ isStart: true, span: 1, groupKey: null }));
       let i = 0;
       while (i < filteredData.length) {
@@ -1365,11 +1401,13 @@
       filteredData.forEach((item, idx) => {
         const spanInfo = rowSpans[idx];
         const st = computeStatus(item);
+        const convertedPcs = computeConvertedPcs(item);
         const supClass = item.supplier && item.supplier.trim() ? "cell-arrival-filled" : "cell-arrival-empty";
         const tglInClass = item.tglMasuk && item.tglMasuk.trim() ? "cell-arrival-filled" : "cell-arrival-empty";
         const poClass = item.noPo && item.noPo.trim() ? "cell-arrival-filled" : "cell-arrival-empty";
         const sjClass = item.noSj && item.noSj.trim() ? "cell-arrival-filled" : "cell-arrival-empty";
         const qtyInClass = parseFloat(item.qtyMasuk) > 0 ? "cell-arrival-filled" : "cell-arrival-empty";
+        const sheetClass = isSheetUnit(item.unit) ? "cell-arrival-filled" : "cell-arrival-empty";
 
         const tanggalTd = spanInfo.isStart
           ? `<td ${spanInfo.span > 1 ? `rowspan="${spanInfo.span}"` : ""} class="${spanInfo.span > 1 ? "merged-group-cell" : "text-center"}">
@@ -1400,7 +1438,7 @@
 
         const supplierTd = spanInfo.isStart
           ? `<td ${spanInfo.span > 1 ? `rowspan="${spanInfo.span}"` : ""} class="${supClass} ${spanInfo.span > 1 ? "merged-group-cell" : "text-center"}">
-              <input type="text" class="cell-input cell-arrival-input ${spanInfo.span > 1 ? "merged-input" : "text-center font-semibold"}" data-field="supplier" placeholder="Nama supplier..."
+              <input type="text" class="cell-input cell-arrival-input ${spanInfo.span > 1 ? "merged-input" : "text-center font-semibold"}" data-field="supplier" placeholder="Supplier..."
                 value="${escapeHtml(item.supplier)}"
                 onchange="window.updateGroupField('${item.id}', 'supplier', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'supplier')" />
@@ -1415,25 +1453,25 @@
             ${noPiTd}
             ${brandTd}
             <td>
-              <input type="text" list="tipeOptions" style="color: var(--text-accent);" class="cell-input font-medium" data-field="tipe" placeholder="Booklet/Display..."
+              <input type="text" list="tipeOptions" style="color: var(--text-accent);" class="cell-input font-medium" data-field="tipe" placeholder="Tipe..."
                 value="${escapeHtml(item.tipe)}"
                 onchange="window.updateCell('${item.id}', 'tipe', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'tipe')" />
             </td>
             <td>
-              <input type="text" class="cell-input" data-field="spesifikasi" placeholder="Ukuran, bahan..."
+              <input type="text" class="cell-input" data-field="spesifikasi" placeholder="Spesifikasi..."
                 value="${escapeHtml(item.spesifikasi)}"
                 onchange="window.updateCell('${item.id}', 'spesifikasi', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'spesifikasi')" />
             </td>
             <td>
-              <input type="number" inputmode="numeric" class="cell-input text-right font-semibold" data-field="qtyPi" placeholder="0"
+              <input type="number" inputmode="numeric" class="cell-input cell-compact text-right font-semibold" data-field="qtyPi" placeholder="0"
                 value="${escapeHtml(item.qtyPi)}"
                 onchange="window.updateCell('${item.id}', 'qtyPi', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'qtyPi')" />
             </td>
             <td>
-              <input type="text" list="unitOptions" class="cell-input text-center uppercase" data-field="unit" placeholder="PCS"
+              <input type="text" list="unitOptions" class="cell-input cell-compact text-center uppercase" data-field="unit" placeholder="PCS"
                 value="${escapeHtml(item.unit)}"
                 onchange="window.updateCell('${item.id}', 'unit', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'unit')" />
@@ -1447,22 +1485,32 @@
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'tglMasuk')" />
             </td>
             <td class="${poClass}">
-              <input type="text" class="cell-input cell-arrival-input" data-field="noPo" placeholder="No PO..."
+              <input type="text" class="cell-input cell-arrival-input cell-compact" data-field="noPo" placeholder="PO..."
                 value="${escapeHtml(item.noPo)}"
                 onchange="window.updateCell('${item.id}', 'noPo', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'noPo')" />
             </td>
             <td class="${sjClass}">
-              <input type="text" class="cell-input cell-arrival-input" data-field="noSj" placeholder="No SJ..."
+              <input type="text" class="cell-input cell-arrival-input cell-compact" data-field="noSj" placeholder="SJ..."
                 value="${escapeHtml(item.noSj)}"
                 onchange="window.updateCell('${item.id}', 'noSj', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'noSj')" />
             </td>
             <td class="${qtyInClass}">
-              <input type="number" inputmode="numeric" class="cell-input cell-arrival-input text-right font-bold" data-field="qtyMasuk" placeholder="0"
+              <input type="number" inputmode="numeric" class="cell-input cell-arrival-input cell-compact text-right font-bold" data-field="qtyMasuk" placeholder="0"
                 value="${escapeHtml(item.qtyMasuk)}"
                 onchange="window.updateCell('${item.id}', 'qtyMasuk', this.value)"
                 onkeydown="window.handleCellKeydown(event, '${item.id}', 'qtyMasuk')" />
+            </td>
+            <td class="${sheetClass}">
+              <input type="number" inputmode="numeric" class="cell-input cell-arrival-input cell-compact text-right" data-field="isiPerSheet" placeholder="Up"
+                title="Jumlah PCS per 1 Sheet"
+                value="${escapeHtml(item.isiPerSheet || "")}"
+                onchange="window.updateCell('${item.id}', 'isiPerSheet', this.value)"
+                onkeydown="window.handleCellKeydown(event, '${item.id}', 'isiPerSheet')" />
+            </td>
+            <td>
+              <div class="converted-pcs-box" title="Total konversi ke PCS">${convertedPcs || 0}</div>
             </td>
 
             <td>
@@ -1557,7 +1605,7 @@
       const newItem = {
         id: generateId(), orderIndex: maxOrder + 1000, tanggal: getTodayISO(),
         noPi: "", brand: "", tipe: "", spesifikasi: "", qtyPi: "", unit: "PCS",
-        supplier: "", tglMasuk: "", noPo: "", noSj: "", qtyMasuk: "", keterangan: ""
+        supplier: "", tglMasuk: "", noPo: "", noSj: "", qtyMasuk: "", isiPerSheet: "", keterangan: ""
       };
 
       items.push(newItem);
@@ -1592,7 +1640,8 @@
         id: generateId(), orderIndex: (currOrder + nextOrder) / 2,
         tanggal: src.tanggal || getTodayISO(), noPi: src.noPi || "", brand: src.brand || "",
         tipe: "", spesifikasi: "", qtyPi: "", unit: src.unit || "PCS",
-        supplier: src.supplier || "", tglMasuk: "", noPo: "", noSj: "", qtyMasuk: "", keterangan: ""
+        supplier: src.supplier || "", tglMasuk: "", noPo: "", noSj: "", qtyMasuk: "",
+        isiPerSheet: src.isiPerSheet || "", keterangan: ""
       };
 
       items.splice(insertAfterIdx + 1, 0, newItem);
@@ -1608,8 +1657,8 @@
       const src = items[idx];
 
       const qPi = parseFloat(src.qtyPi) || 0;
-      const qIn = parseFloat(src.qtyMasuk) || 0;
-      const remaining = qPi > qIn ? String(qPi - qIn) : "";
+      const effIn = computeConvertedPcs(src);
+      const remaining = qPi > effIn ? String(qPi - effIn) : "";
 
       const currOrder = src.orderIndex || (idx + 1) * 1000;
       const nextOrder = idx + 1 < items.length ? items[idx + 1].orderIndex || currOrder + 1000 : currOrder + 1000;
@@ -1619,7 +1668,8 @@
         tanggal: src.tanggal || getTodayISO(), noPi: src.noPi || "", brand: src.brand || "",
         tipe: src.tipe || "", spesifikasi: src.spesifikasi || "", qtyPi: remaining,
         unit: src.unit || "PCS", supplier: src.supplier || "", tglMasuk: getTodayISO(),
-        noPo: src.noPo || "", noSj: "", qtyMasuk: "", keterangan: "Pengiriman susulan"
+        noPo: src.noPo || "", noSj: "", qtyMasuk: "", isiPerSheet: src.isiPerSheet || "",
+        keterangan: "Pengiriman susulan"
       };
 
       items.splice(idx + 1, 0, splitItem);
@@ -1651,16 +1701,19 @@
     window.exportToCSV = function () {
       const headers = [
         "No", "Tanggal PI", "No PI", "Brand", "Tipe", "Spesifikasi", "Qty PI", "Unit",
-        "Supplier", "Tgl Masuk", "No PO", "No SJ", "Qty Masuk", "Keterangan", "Status"
+        "Supplier", "Tgl Masuk", "No PO", "No SJ", "Qty Masuk", "Isi/Sheet", "Hasil PCS",
+        "Keterangan", "Status"
       ];
 
       const rows = items.map((item, index) => {
         const st = computeStatus(item).label;
+        const pcs = computeConvertedPcs(item);
         return [
           index + 1, item.tanggal || "", item.noPi || "", item.brand || "",
           item.tipe || "", item.spesifikasi || "", item.qtyPi || "", item.unit || "",
           item.supplier || "", item.tglMasuk || "", item.noPo || "", item.noSj || "",
-          item.qtyMasuk || "", item.keterangan || "", st
+          item.qtyMasuk || "", item.isiPerSheet || "", pcs || 0,
+          item.keterangan || "", st
         ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(",");
       });
 
